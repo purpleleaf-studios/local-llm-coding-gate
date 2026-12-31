@@ -1,0 +1,9 @@
+{
+ "model": "qwen4-35b",
+ "seconds": 64,
+ "error": null,
+ "hidden": "33 passed in 0.03s",
+ "edited_visible_tests": false,
+ "date": "2026-12-09 15:28",
+ "hardware": "llama.cpp server with MTP (Linux, 2x RTX 3060 12 GB)"
+}
