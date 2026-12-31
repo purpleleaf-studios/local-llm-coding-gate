@@ -5,7 +5,7 @@ Usage: python run.py [model name ...]   (names from ../models.json; default: all
        python run.py --check            (proves the hidden tests: ref passes, template fails)"""
 import json, os, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from common import load_models, claude_bin, claude_env, effort_args
+from common import load_models, claude_bin, claude_env, effort_args, save_result
 
 D = os.path.dirname(os.path.abspath(__file__))
 PROMPT = ("In this folder, textkit.py has three functions. Implement slugify and parse_duration, and fix the bug "
@@ -22,11 +22,16 @@ def grade(d):
 
 
 def check():
-    for label, src in (("ref", "ref"), ("template", "template")):
+    """True if the reference passes every hidden test and the untouched template passes none."""
+    out = {}
+    for label in ("ref", "template"):
         d = os.path.join(D, "runs", "_check_" + label)
         shutil.rmtree(d, ignore_errors=True)
-        shutil.copytree(os.path.join(D, src), d)
-        print(label, grade(d))
+        shutil.copytree(os.path.join(D, label), d)
+        out[label] = grade(d)
+        print(label, out[label])
+    return (" passed" in out["ref"] and "failed" not in out["ref"] and "error" not in out["ref"]
+            and "failed" in out["template"] and " passed" not in out["template"])
 
 
 def run(name, cfg):
@@ -52,11 +57,9 @@ def run(name, cfg):
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--check"]:
-        check(); sys.exit()
+        sys.exit(0 if check() else 1)
     models = load_models()
-    res_path = os.path.join(D, "results.json")
-    results = json.load(open(res_path)) if os.path.exists(res_path) else {}
     for n in sys.argv[1:] or list(models):
-        r = run(n, models[n]); results[n] = r; print(n, r, flush=True)
-        json.dump(results, open(res_path, "w"), indent=1)
+        r = run(n, models[n]); print(n, r, flush=True)
+        save_result(D, n, r, ["textkit.py"], os.path.join(D, "runs", n))
     print("ALL DONE", flush=True)

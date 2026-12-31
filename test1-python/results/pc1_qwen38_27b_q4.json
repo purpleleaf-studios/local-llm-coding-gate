@@ -1,0 +1,9 @@
+{
+ "model": "qwen3.8:27b",
+ "seconds": 3000,
+ "error": "timeout (50 min)",
+ "hidden": "33 passed in 0.08s",
+ "edited_visible_tests": false,
+ "date": "2026-09-27 06:38",
+ "hardware": "Ollama on Windows (RTX 5070 Ti 16 GB, part offloaded to CPU)"
+}

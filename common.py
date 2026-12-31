@@ -15,6 +15,19 @@ def load_models():
     return json.load(open(path, encoding="utf-8"))
 
 
+def save_result(test_dir, name, result, solution_files, run_dir):
+    """Write results/<name>.json and keep the model's code in solutions/<name>/ so anyone can re-grade it.
+    One file per run, so two people adding results never edit the same file."""
+    os.makedirs(os.path.join(test_dir, "results"), exist_ok=True)
+    result = dict(result, hardware=os.environ.get("GATE_HARDWARE", "FILL IN: runtime, GPU, how much ran on CPU"))
+    with open(os.path.join(test_dir, "results", name + ".json"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(result, indent=1) + "\n")
+    for rel in solution_files:
+        dst = os.path.join(test_dir, "solutions", name, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy(os.path.join(run_dir, rel), dst)
+
+
 def claude_bin():
     exe = os.environ.get("CLAUDE_BIN") or shutil.which("claude")
     if not exe:

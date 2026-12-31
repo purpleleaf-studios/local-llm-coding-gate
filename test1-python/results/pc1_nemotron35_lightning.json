@@ -1,0 +1,9 @@
+{
+ "model": "nemotron-3.5-lightning",
+ "seconds": 546,
+ "error": null,
+ "hidden": "33 passed in 0.03s",
+ "edited_visible_tests": false,
+ "date": "2026-10-04 21:58",
+ "hardware": "Ollama on Windows (RTX 5070 Ti 16 GB, part offloaded to CPU)"
+}

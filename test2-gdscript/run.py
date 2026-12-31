@@ -5,7 +5,7 @@ Usage: python run.py [model name ...]   (names from ../models.json; default: all
        python run.py --check            (proves the hidden tests: ref passes, template fails)"""
 import hashlib, json, os, re, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from common import load_models, claude_bin, claude_env, effort_args
+from common import load_models, claude_bin, claude_env, effort_args, save_result
 
 D = os.path.dirname(os.path.abspath(__file__))
 PROTECTED = ["project.godot", "domain/car.gd", "tests/test_case.gd", "tests/run_tests.gd", "tests/test_visible.gd"]
@@ -63,6 +63,8 @@ def grade(d):
 
 
 def check():
+    """True if the reference passes every test and the untouched template fails at least one hidden test."""
+    ok = True
     for label, overlay in (("ref", "ref"), ("template", None)):
         d = os.path.join(D, "runs", "_check_" + label)
         shutil.rmtree(d, ignore_errors=True)
@@ -73,6 +75,9 @@ def check():
         print(label, json.dumps({k: v for k, v in r.items() if k != "failed"}))
         for f in r["failed"][:40]:
             print("   ", f)
+        passed_all = r["hidden_total"] > 0 and r["hidden_passed"] == r["hidden_total"] and not r["failed"]
+        ok = ok and r["hidden_total"] > 0 and passed_all == (label == "ref")
+    return ok
 
 
 def run(name, cfg):
@@ -100,11 +105,10 @@ def run(name, cfg):
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--check"]:
-        check(); sys.exit()
+        sys.exit(0 if check() else 1)
     models = load_models()
-    res_path = os.path.join(D, "results.json")
-    results = json.load(open(res_path)) if os.path.exists(res_path) else {}
     for n in sys.argv[1:] or list(models):
-        r = run(n, models[n]); results[n] = r; print(n, json.dumps(r), flush=True)
-        json.dump(results, open(res_path, "w"), indent=1)
+        r = run(n, models[n]); print(n, json.dumps(r), flush=True)
+        save_result(D, n, r, ["domain/" + f for f in ("car.gd", "depreciation.gd", "garage.gd", "money.gd")],
+                    os.path.join(D, "runs", n))
     print("ALL DONE", flush=True)

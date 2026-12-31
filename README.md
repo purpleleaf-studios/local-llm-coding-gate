@@ -53,7 +53,9 @@ Each test has:
 - `ref/` — a reference solution. `run.py --check` proves the tests are right: the reference passes every hidden test
   and the untouched template fails them.
 - `solutions/` — the code each model actually produced, so you can check our grading.
-- `results.json` — the raw results.
+- `results/` — the raw result of each run, one file per run.
+
+`python regrade.py` grades every saved test 1 solution again and fails if a score doesn't match its result file.
 
 Test 2 also has a **mutation check**: 9 plausible wrong solutions (float rounding, halves rounded the wrong way, a
 refused sale that still writes the ledger, ties sorted the wrong way, and others), each caught by at least one hidden
@@ -74,9 +76,20 @@ OpenAI/Anthropic-compatible endpoint (Ollama or llama.cpp `llama-server`), and f
 ```sh
 cp models.example.json models.json      # then edit: base_url, model tag, optional api_key_env / effort
 python test1-python/run.py --check      # proves the tests: ref passes, template fails
-python test1-python/run.py my_model     # runs the model, writes test1-python/results.json
+python test1-python/run.py my_model     # runs the model, saves its result and its code
 python test2-gdscript/run.py my_model
 ```
+
+## Add your model
+
+Got a GPU we don't have? Run your model and send the result, pass or fail: [CONTRIBUTING.md](CONTRIBUTING.md) has the
+five steps. Every submission includes the model's code, so its score can be checked. All results are in
+[RESULTS.md](RESULTS.md).
+
+## Weekly updates
+
+We aim to add one new model or task a week, logged in [WEEKLY.md](WEEKLY.md). If there is nothing new worth testing, we
+skip the week. To suggest a model, open an issue.
 
 ## Caveats
 
